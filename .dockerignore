@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+backend/data
+.git
+.gitignore
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore
+render.yaml
+README.md

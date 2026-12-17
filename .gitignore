@@ -1,0 +1,16 @@
+# Thư viện & bản build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Dữ liệu thống kê lúc chạy
+backend/data/
+
+# Môi trường, log, hệ điều hành
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

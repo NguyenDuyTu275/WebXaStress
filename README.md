@@ -2,6 +2,8 @@
 
 Web giải trí mô phỏng việc "phá" các trường đại học ở Hà Nội bằng thuốc nổ, phóng hỏa, thiên thạch, bom hạt nhân, zombie... Mọi thứ là hoạt hình: chỉ có tòa nhà bị phá, sinh viên và giảng viên luôn "đã được sơ tán an toàn". Không liên kết với trường nào, không dùng logo thật.
 
+**Chơi ngay:** <https://dottruong.duytu205.id.vn>
+
 - **Backend:** NestJS 12 (API + phục vụ luôn giao diện đã build)
 - **Frontend:** React 19 + Vite, đồ họa vẽ bằng Canvas 2D, âm thanh tổng hợp bằng Web Audio (không cần file ảnh hay âm thanh)
 
@@ -51,7 +53,7 @@ Web chạy trên **Render**. Tên miền `dottruong.duytu205.id.vn` là subdomai
 
 1. Vào Render Dashboard → **New → Blueprint** → kết nối GitHub, chọn repo `WebXaStress`, nhánh `main`.
 2. Bấm **Apply**. Render đọc file `render.yaml`, tạo web service `dot-truong` (gói Free, khu vực Singapore) và tự thêm tên miền `dottruong.duytu205.id.vn` vào service.
-3. Chờ build xong (vài phút). Địa chỉ gốc của service có dạng `https://dot-truong-xxxx.onrender.com`, hiện ở đầu trang service. Mở thử để chắc chắn web chạy.
+3. Chờ build xong (vài phút). Địa chỉ gốc của service là `https://dot-truong.onrender.com`, hiện ở đầu trang service (nếu tên `dot-truong` đã có người dùng, Render sẽ thêm hậu tố, ví dụ `dot-truong-abcd.onrender.com`). Mở thử để chắc chắn web chạy.
 
 Nếu muốn tạo tay thay vì dùng Blueprint: **New → Web Service**, chọn repo, Build Command `npm run render-build`, Start Command `npm start`, Health Check Path `/api/health`, thêm biến môi trường `NODE_VERSION=22`. Sau đó vào **Settings → Custom Domains** thêm `dottruong.duytu205.id.vn`.
 
@@ -61,7 +63,9 @@ Cloudflare → `duytu205.id.vn` → **DNS → Records → Add record**:
 
 | Type | Name | Target | Proxy status |
 | --- | --- | --- | --- |
-| `CNAME` | `dottruong` | `dot-truong-xxxx.onrender.com` (địa chỉ ở bước 1) | **DNS only** (mây xám) |
+| `CNAME` | `dottruong` | `dot-truong.onrender.com` | **DNS only** (mây xám) |
+
+Ô Target chỉ ghi tên máy chủ ở bước 1: không có `https://`, không có dấu `/` ở cuối, không có khoảng trắng. Nếu ghi sai, Cloudflare sẽ báo lỗi "Content for CNAME record is invalid".
 
 ### Bước 3: Xác minh trên Render
 

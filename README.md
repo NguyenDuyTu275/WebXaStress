@@ -18,6 +18,8 @@ Web giải trí mô phỏng việc "phá" các trường đại học ở Hà N�
 Cần **Node.js 22.12 trở lên**.
 
 ```bash
+git clone https://github.com/NguyenDuyTu275/WebXaStress.git
+cd WebXaStress
 npm run install:all   # cài thư viện cho backend và frontend
 npm run dev           # chạy song song API (cổng 3000) và Vite (cổng 5173)
 ```
@@ -41,46 +43,39 @@ npm start       # NestJS phục vụ cả API lẫn giao diện tại http://loc
 | `CORS_ORIGIN` | (tắt) | Chỉ cần khi giao diện chạy ở tên miền khác với API, nhiều domain thì cách nhau bằng dấu phẩy |
 | `CLIENT_DIST` | `frontend/dist` | Thư mục giao diện đã build |
 
-## Đưa lên mạng với tên miền duytu205.id.vn
+## Đưa lên mạng: dottruong.duytu205.id.vn
 
-Hiện trạng DNS (kiểm tra ngày 17/12/2026): `duytu205.id.vn` dùng DNS của **Cloudflare**, còn `duytu205.id.vn` và `www.duytu205.id.vn` đang trỏ tới một web service khác trên **Render** (`auramall-kyhb.onrender.com`). Vì vậy có hai cách gắn tên miền, xem bước 3.
+Web chạy trên **Render**. Tên miền `dottruong.duytu205.id.vn` là subdomain của `duytu205.id.vn`, có DNS do **Cloudflare** quản lý. Tên miền chính `duytu205.id.vn` không bị ảnh hưởng.
 
-### Bước 1: Đưa code lên GitHub
+### Bước 1: Tạo service trên Render
 
-```bash
-git init
-git add .
-git commit -m "Đốt Trường Simulator"
-git branch -M main
-git remote add origin https://github.com/<tai-khoan>/dot-truong.git
-git push -u origin main
-```
+1. Vào Render Dashboard → **New → Blueprint** → kết nối GitHub, chọn repo `WebXaStress`, nhánh `main`.
+2. Bấm **Apply**. Render đọc file `render.yaml`, tạo web service `dot-truong` (gói Free, khu vực Singapore) và tự thêm tên miền `dottruong.duytu205.id.vn` vào service.
+3. Chờ build xong (vài phút). Địa chỉ gốc của service có dạng `https://dot-truong-xxxx.onrender.com`, hiện ở đầu trang service. Mở thử để chắc chắn web chạy.
 
-### Bước 2: Tạo service trên Render
+Nếu muốn tạo tay thay vì dùng Blueprint: **New → Web Service**, chọn repo, Build Command `npm run render-build`, Start Command `npm start`, Health Check Path `/api/health`, thêm biến môi trường `NODE_VERSION=22`. Sau đó vào **Settings → Custom Domains** thêm `dottruong.duytu205.id.vn`.
 
-Vào Render Dashboard → **New → Blueprint** → chọn repo vừa đẩy lên. Render đọc file `render.yaml` và tạo web service `dot-truong` (gói Free, khu vực Singapore).
+### Bước 2: Trỏ subdomain trên Cloudflare
 
-Nếu muốn tạo tay: **New → Web Service**, Build Command `npm run render-build`, Start Command `npm start`, Health Check Path `/api/health`, thêm biến `NODE_VERSION=22`.
+Cloudflare → `duytu205.id.vn` → **DNS → Records → Add record**:
 
-Deploy xong sẽ có địa chỉ dạng `https://dot-truong-xxxx.onrender.com`. Mở thử để chắc chắn web chạy.
+| Type | Name | Target | Proxy status |
+| --- | --- | --- | --- |
+| `CNAME` | `dottruong` | `dot-truong-xxxx.onrender.com` (địa chỉ ở bước 1) | **DNS only** (mây xám) |
 
-### Bước 3: Gắn tên miền
+### Bước 3: Xác minh trên Render
 
-**Cách A (khuyên dùng): dùng subdomain, ví dụ `dottruong.duytu205.id.vn`.** Site đang chạy ở domain chính không bị ảnh hưởng.
+Render → service `dot-truong` → **Settings → Custom Domains** → bấm **Verify** cạnh `dottruong.duytu205.id.vn`. Chờ vài phút để Render cấp chứng chỉ HTTPS, sau đó vào <https://dottruong.duytu205.id.vn>.
 
-1. Render → service `dot-truong` → **Settings → Custom Domains → Add Custom Domain** → nhập `dottruong.duytu205.id.vn`.
-2. Cloudflare → `duytu205.id.vn` → **DNS → Records → Add record**: Type `CNAME`, Name `dottruong`, Target `dot-truong-xxxx.onrender.com`, Proxy status **DNS only** (mây xám).
-3. Quay lại Render bấm **Verify**. Chờ vài phút để Render cấp chứng chỉ HTTPS, sau đó vào <https://dottruong.duytu205.id.vn>.
-4. (Tùy chọn) Muốn bật mây cam của Cloudflare thì chờ Render cấp HTTPS xong rồi mới bật, và đặt **SSL/TLS → Full** (hoặc Full strict) để không bị lỗi chuyển hướng vòng lặp.
+Muốn bật mây cam (proxy) của Cloudflare thì đợi Render cấp HTTPS xong rồi mới bật, và đặt **SSL/TLS → Full** (hoặc Full strict) để không bị lỗi chuyển hướng vòng lặp.
 
-**Cách B: dùng luôn `duytu205.id.vn`.** Site AuraMall hiện tại sẽ không còn chạy ở tên miền này nữa.
+### Cập nhật web sau này
 
-1. Render → service AuraMall → **Settings → Custom Domains** → xóa `duytu205.id.vn` và `www.duytu205.id.vn`.
-2. Render → service `dot-truong` → **Add Custom Domain** → `duytu205.id.vn` (Render tự thêm `www`).
-3. Cloudflare DNS: sửa bản ghi `@` và `www` theo đúng giá trị Render hiển thị ở bước 2 (CNAME tới `dot-truong-xxxx.onrender.com`, hoặc bản ghi A tới IP của Render).
-4. Bấm **Verify** trên Render.
+Sửa code rồi `git push` lên nhánh `main`, Render sẽ tự build và deploy lại.
 
-Nếu muốn Render tự gắn domain khi tạo từ Blueprint, bỏ dấu `#` ở phần `domains` trong `render.yaml`.
+### Đổi sang tên miền khác
+
+Sửa mục `domains` trong `render.yaml` (hoặc **Custom Domains** trên Render) và tạo bản ghi DNS tương ứng. Nếu tên miền đó đang gắn với một service khác trên Render thì phải gỡ nó khỏi service cũ trước.
 
 ### Lưu ý về gói Free của Render
 

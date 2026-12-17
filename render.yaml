@@ -1,5 +1,5 @@
 # Render Blueprint: Render đọc file này để tự tạo web service.
-# Hướng dẫn chi tiết (kể cả gắn domain duytu205.id.vn): xem README.md, mục "Đưa lên mạng".
+# Hướng dẫn chi tiết (kể cả trỏ tên miền trên Cloudflare): xem README.md, mục "Đưa lên mạng".
 services:
   - type: web
     name: dot-truong
@@ -12,6 +12,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-    # Bỏ dấu # ở 2 dòng dưới khi đã chọn tên miền (xem README):
-    # domains:
-    #   - dottruong.duytu205.id.vn
+    # Tên miền riêng. Cần thêm bản ghi CNAME "dottruong" → <service>.onrender.com trên Cloudflare (xem README)
+    domains:
+      - dottruong.duytu205.id.vn
